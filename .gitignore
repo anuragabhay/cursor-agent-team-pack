@@ -1,0 +1,28 @@
+# Virtual environment
+mcp-server/venv/
+mcp-server/.venv/
+
+# State and runtime
+state/state.db
+state/*.json
+state/*.jsonl
+
+# Environment
+.env
+.env.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

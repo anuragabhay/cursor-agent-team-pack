@@ -1,0 +1,8 @@
+# Copy to workspace_config.yaml and set paths for your workspace.
+# MCP server and tools use this (or WORKSPACE_ROOT / WORKSPACE_PATH env) to find the workspace file.
+
+# Root directory of your project (where PROJECT_WORKSPACE.md lives)
+workspace_root: /path/to/your-workspace
+
+# Optional: explicit path to the workspace markdown file (default: workspace_root/PROJECT_WORKSPACE.md)
+# workspace_file: /path/to/your-workspace/PROJECT_WORKSPACE.md

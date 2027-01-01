@@ -1,0 +1,22 @@
+# Git config - customize for your repo/system
+git:
+  base_branch: "main"
+  protected_branches:
+    - "main"
+  stop_at: "feature_branch_push"
+
+# Jira-based branch and commit conventions (workspace-wide until per-repo config)
+jira:
+  branch_format: "{jira_ticket}-{short_description_slug}"
+  first_commit_format: "{jira_ticket}: {short_description}"
+  source: "manual"
+  # Follow-up commits (tracked): used for PR feedback and own updates
+  commit_types:
+    format: "{type}: {short description}"
+    types:
+      - "Minor Changes"
+      - "Bug fix"
+      - "PR feedback"
+      - "Refactor"
+      - "Docs"
+      - "Test"

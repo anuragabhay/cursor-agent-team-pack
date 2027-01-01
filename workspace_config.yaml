@@ -1,0 +1,35 @@
+# Workspace config - customize when moving to your workspace
+# Copy this file to your workspace root or pack root and edit values.
+# Do not commit personal paths; use placeholders.
+
+workspace:
+  max_recent_steps: 5
+  max_plan_items: 10
+  max_next_actions: 3
+  # Maximum orchestration cycles per request. Stop-hook loop stops when loop_count >= this value.
+  # Prevents runaway token usage. Default: 15.
+  max_cycles_per_request: 15
+
+workspace_file: "PROJECT_WORKSPACE.md"
+
+# Per-repo workspace paths (optional). When set, get_workspace_file_path_for_repo(repo) uses these.
+# Falls back to workspace_root + workspace_file when repo not in repos or repos not defined.
+# repos:
+#   weather-app:
+#     workspace_file: "PROJECT_WORKSPACE.md"
+#   deal-tracker-api:
+#     workspace_file: "PROJECT_WORKSPACE.md"
+#   cursor-agent-team-pack:
+#     workspace_file: "PROJECT_WORKSPACE.md"
+
+sections:
+  dashboard: "## 📊 Project Status Dashboard"
+  current_plan: "## 📋 Current Plan"
+  next_actions: "## ▶️ Next Actions"
+  approvals: "## ✅ Approval Requests & Responses"
+  blockers: "## ⚠️ Blockers & Issues"
+  recent_steps: "## 📝 Recent Steps"
+
+# Optional: set workspace_root when using this pack from another repo
+# Use placeholder; users set real path in their copy. Do not commit personal paths.
+workspace_root: ""

@@ -1,0 +1,109 @@
+---
+description: Git workflow rules for branch protection, squash merge, and feature-branch workflow. Branch names and protection come from config/git_config.yaml.
+globs: []
+alwaysApply: true
+---
+
+# Git Workflow Rules
+
+**Customize** `config/git_config.yaml` for your repo: set `base_branch` and `protected_branches`. This workflow **stops at feature-branch push**; there is no automatic PR creation. When feature-branch work is complete, output PR markdown using `config/pr_template.md`; the user creates the PR manually.
+
+## Branch Protection
+
+- Protected branches (e.g. `main`, or `staging`/`master` if you use them) are listed in **config/git_config.yaml** under `git.protected_branches`. **Direct push to protected branches is blocked** (e.g. by GitHub branch protection).
+- To get commits onto the base branch: create a feature branch, push it, create a PR (manually), merge the PR. There is no shortcut.
+- **Never** run `git push origin <protected_branch>` — it will fail. Use the branch names from your `git_config.yaml`.
+
+## Scope: Stop at feature-branch push
+
+- Workflow **stops at** `feature_branch_push`: agents push the feature branch to origin and stop. No automatic PR creation.
+- **When work on a feature branch is complete**: output PR markdown using the structure in **config/pr_template.md** (Summary, Changes, Testing, Checklist). The **user** creates the PR manually in GitHub (or your host) and merges when ready.
+
+## Squash Merge Behavior
+
+- If your host uses **squash merge**, the PR creates a NEW commit SHA on the target branch. The feature branch commits then have **different SHAs** from what landed; the feature branch is **stale**.
+- **After every PR merge**, immediately:
+  1. Delete the feature branch (local + remote)
+  2. Reset local base branch to match remote, e.g.:
+     ```
+     git fetch origin && git reset --hard origin/<base_branch>
+     ```
+     (Use the `base_branch` value from `config/git_config.yaml`, e.g. `main`.)
+- **Never use `git pull` after a squash merge** — it can create merge commits from the SHA mismatch. Use `git fetch origin && git reset --hard origin/<base_branch>`.
+
+## Cherry-Pick Rules
+
+- Cherry-pick copies a single commit with a **new SHA**. The source branch still has the original SHA.
+- **Never merge a branch after cherry-picking from it** — the duplicate content (different SHAs) will cause conflicts.
+- If you cherry-pick onto a protected branch, you still need a temp branch + PR to push (branch protection).
+
+## Jira-Based Branch and Commit Conventions
+
+These conventions apply across all repos in the workspace until per-repo branch config is added.
+
+**Branch name format:** `{jira_ticket}-{short_description_slug}`
+
+- **Jira ticket**: Keep original case (e.g. `ESSCOM-15xxxx`)
+- **Short description slug**: Lowercase, spaces → hyphens
+- **Example**: `ESSCOM-15xxxx` + "Create POST xxxxx xxxx API" → `ESSCOM-15xxxx-create-post-xxxxx-xxxx-api`
+
+**First commit message format:** `{jira_ticket}: {short_description}` (preserve case)
+
+- **Example**: `ESSCOM-15xxxx: Create POST xxxxx xxxx API`
+
+**Source:** `jira_ticket` and `short_description` are provided manually until Jira is automated.
+
+## Follow-Up Commit Messages
+
+Format: `{type}: {short description}`
+
+**Types (tracked):** Minor Changes, Bug fix, PR feedback, Refactor, Docs, Test
+
+Used for: PR feedback responses and own updates. These are tracked.
+
+## Creating Feature Branches
+
+Start from a fresh base branch (from `config/git_config.yaml`: `base_branch`):
+
+```
+git checkout <base_branch>
+git fetch origin
+git reset --hard origin/<base_branch>
+git checkout -b <branch_name>
+```
+
+With Jira conventions: branch name = `{jira_ticket}-{short_description_slug}` (e.g. `ESSCOM-15xxxx-create-post-xxxxx-xxxx-api`).  
+Example: `git checkout main && git fetch origin && git reset --hard origin/main && git checkout -b ESSCOM-15xxxx-create-post-xxxxx-xxxx-api`
+
+## Conflict Resolution
+
+If a PR shows conflicts, rebase the feature branch:
+
+```
+git checkout <branch_name>
+git fetch origin
+git rebase origin/<base_branch>
+git push --force-with-lease origin <branch_name>
+```
+
+- If rebase says "No changes — did you forget to use git add?": run `git rebase --skip` (commit already in base).
+- **Before force-pushing**, verify content is preserved: `git diff origin/<base_branch>...HEAD --stat`
+- **Never force-push without verifying** that all intended changes are still present.
+
+## Parallel Branch Workflow
+
+- Each engineer gets a **separate feature branch** touching **different files**.
+- Never share a feature branch between engineers.
+- After all PRs are ready, merge **one at a time**; after each merge, reset local base:  
+  `git fetch origin && git reset --hard origin/<base_branch>`
+- Always reset between merges. Never `git pull`.
+
+## Post-Merge Cleanup (mandatory after every PR merge)
+
+1. Delete feature branch: `git branch -D <branch_name> && git push origin --delete <branch_name>`
+2. Reset base branch: `git fetch origin && git reset --hard origin/<base_branch>`
+3. Verify: `git status` shows "nothing to commit, working tree clean" and "up to date with origin/<base_branch>"
+
+## PR template
+
+- When feature-branch work is done, output PR body markdown following **config/pr_template.md** (Summary, Changes, Testing, Checklist). User copies it into the PR and creates/opens the PR manually.

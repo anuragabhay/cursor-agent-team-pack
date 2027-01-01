@@ -1,0 +1,21 @@
+{
+  "name": "agent-automation",
+  "version": "1.0.0",
+  "description": "MCP server for agent automation system (cursor-agent-team-pack)",
+  "tools": [
+    "check_my_pending_tasks",
+    "get_workspace_status",
+    "get_workspace_section",
+    "mark_task_complete",
+    "get_my_role_tasks",
+    "get_pending_orchestrator_prompt",
+    "get_role_guidance",
+    "list_roles",
+    "get_workflow_config",
+    "record_delegation",
+    "get_greenfield_next_step"
+  ],
+  "config_path": "../config",
+  "workspace_path": "PROJECT_WORKSPACE.md"
+}
+

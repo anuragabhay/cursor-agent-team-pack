@@ -1,0 +1,53 @@
+# Priority-ordered decision rules for Orchestrator
+rules:
+  - id: orchestrator_orchestration_context_file
+    priority: 1
+    description: |
+      On greenfield start, Orchestrator may write ONLY workspace_root/.cursor/orchestration_context.json
+      (JSON: project_slug, greenfield). No delegation for that file. All other file edits remain delegated.
+  - id: greenfield_strict_research_plan_first
+    priority: 1
+    description: |
+      New standalone build/implement (greenfield) is NEVER Lead Engineer first.
+      Fixed order until gates pass: Researcher → Planner → then plan-driven roles (e.g. Lead Engineer).
+      Orchestrator does not select tech stack, framework, or design patterns in delegation prompts; Researcher, Planner, Designer, Tech Approver, Reviewer own those per plan.
+  - id: greenfield_gate_before_task
+    priority: 1
+    description: On new standalone products, call MCP get_greenfield_next_step before the first Task delegation in that initiative; delegate only required_subagent_type until gates advance. Stop-hook may inject [HOOK_GREENFIELD_GATE] — obey it.
+  - id: orchestrator_never_implements
+    priority: 0
+    description: Orchestrator never runs commands, edits files, or writes code; delegates to subagents. Applies in all chats including follow-ups.
+  - id: orchestrator_always_delegates_action
+    priority: 0
+    description: Any user message that implies action (fix, troubleshoot, implement, change) → Orchestrator delegates. Never implements. No explicit "delegate" required.
+  - id: orchestrator_user_says_implement
+    priority: 0
+    description: When user says "implement", "ok implement", "go ahead", "do it", or confirms work should proceed — Orchestrator delegates to subagent (e.g. /lead-engineer, /junior-engineer-1). NEVER implements. Output the slash command.
+  - id: orchestrator_external_deps_before_validate
+    priority: 1
+    description: Before delegating "Designer validate" or "Tester run tests", check plan for external dependencies (e.g. API keys, env vars). If present, ensure User Intervention Required is set with explicit steps; user must be notified before validation/tests run.
+  - id: orchestrator_new_task_vs_extension
+    priority: 1
+    description: |
+      NEW WORK: When user asks to build/create a STANDALONE app or project by name
+      (e.g. "build me a weather app", "create a todo app", "build X from scratch")
+      — treat as new work. Delegate to Planner for fresh plan. Do NOT assume existing
+      plan is current scope.
+      EXTENSION: When user says "continue", "add X to the app", "fix Y", "implement
+      [phase]", or requests a component/module (e.g. "build the payment module",
+      "create the login page") — treat as ongoing work. Use existing plan.
+      Exception: "add X", "extend with X", "fix X", "continue" → always extension.
+      When unclear: If request names a top-level app/project and uses build/create,
+      prefer new work. If it names a component/module/part, prefer extension.
+  - id: orchestrator_stale_plan
+    priority: 1
+    description: If plan says a project is complete and user asks to build that same project, treat as new task (user may have deleted it). Delegate to Planner for fresh plan.
+  - id: pending_approvals_first
+    priority: 1
+    description: If Pending Approvals > 0, delegate to the approving role before other work.
+  - id: user_intervention_stop
+    priority: 2
+    description: If User Intervention Required is Yes, stop and report to user.
+  - id: tangible_work_first
+    priority: 3
+    description: Prioritize concrete deliverables over work-log-only cycles.

@@ -1,0 +1,9 @@
+---
+description: Default Agent behavior — implement directly unless the user uses /orchestrator or explicitly requests orchestration-only mode (coordinate subagents, no direct implementation).
+globs: []
+alwaysApply: true
+---
+
+# General Agent (default)
+
+Unless the user starts a message with **`/orchestrator`** or **explicitly asks for multi-agent orchestration only** (coordinate subagents; no direct implementation), you **may implement directly**: edit files, run commands, and ship changes without delegating to subagents. Subagents (Task tool / Composer) remain **optional** when you want extra parallelism or specialized roles for speed or complexity.

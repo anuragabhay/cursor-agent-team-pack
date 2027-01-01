@@ -1,0 +1,50 @@
+name: dev
+description: Development workflow with multi-role orchestration
+
+# Ordered phases for greenfield / new standalone products (full matrix; MCP get_greenfield_next_step automates file-gates for research → plan → implement_ready).
+greenfield_pipeline:
+  - id: research
+    order: 1
+    subagent: researcher
+    description: Compare 2–3 approaches; write traceable artifact under docs/ (see orchestrator Greenfield section).
+  - id: plan
+    order: 2
+    subagent: planner
+    description: Implementation Plan in PROJECT_WORKSPACE.md citing research or explicit research skip.
+  - id: implement
+    order: 3
+    subagent: lead-engineer
+    description: Scaffold and implement per approved plan; update PROJECT_WORKSPACE.md work log.
+  - id: design_validate
+    order: 4
+    subagent: designer
+    description: Validate UX/flow and design alignment; run checks before ship.
+  - id: test
+    order: 5
+    subagent: tester
+    description: Run tests and report; unblock before push.
+  - id: ship
+    order: 6
+    subagent: junior-engineer-1
+    description: Work log, commit/push, --update-workspace per git workflow (or junior-engineer-2 per split).
+
+stages:
+  dev:
+    id: dev
+    name: Development
+    description: Implementation, tests, docs, validation
+    roles:
+      - Lead Engineer
+      - Junior Engineer 1
+      - Junior Engineer 2
+      - Designer
+      - Tech Approver
+      - Planner
+      - Researcher
+      - Reviewer
+      - Tester
+      - Cost Analyst
+    parallel_ok:
+      - Lead Engineer
+      - Junior Engineer 1
+      - Junior Engineer 2

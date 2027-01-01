@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agent-automation": {
+      "command": "<PACK_ROOT>/mcp-server/venv/bin/python",
+      "args": ["<PACK_ROOT>/mcp-server/server.py"],
+      "env": {
+        "PYTHONPATH": "<PACK_ROOT>:<PACK_ROOT>/lib"
+      }
+    }
+  }
+}
